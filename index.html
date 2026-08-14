@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hot Sandwich Timer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-orange-50 flex items-center justify-center p-4">
+
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col border border-orange-100 min-h-[600px]">
+    
+    <!-- ================== 入力画面 (INPUT VIEW) ================== -->
+    <div id="view-input" class="flex-col w-full flex">
+      <div class="bg-orange-500 text-white p-5 text-center shadow-sm z-10">
+        <h1 class="text-2xl font-bold"><span id="cycle-input">1</span>枚目 の準備</h1>
+        <p class="text-orange-100 text-sm mt-1">内側の表面温度を入力してください</p>
+      </div>
+      
+      <div class="p-6 flex flex-col items-center flex-grow justify-between">
+        <!-- 温度表示 -->
+        <div class="h-24 flex items-center justify-center mb-2">
+          <span id="temp-display" class="text-7xl font-black text-slate-800 tracking-tighter">20</span>
+          <span class="text-3xl font-bold text-slate-400 mb-6 ml-2">℃</span>
+        </div>
+        
+        <!-- 時間のリアルタイム表示 -->
+        <div class="w-full bg-orange-50 rounded-2xl p-4 flex justify-between items-center mb-6 shadow-inner">
+          <div class="text-center w-1/2 border-r border-orange-200">
+            <div class="text-xs text-orange-600 font-bold mb-1 tracking-wider">表面 (1面目)</div>
+            <div id="front-time-display" class="text-3xl font-black text-slate-700">2:30</div>
+          </div>
+          <div class="text-center w-1/2">
+            <div class="text-xs text-orange-600 font-bold mb-1 tracking-wider">裏面 (2面目)</div>
+            <div id="back-time-display" class="text-3xl font-black text-slate-700">1:50</div>
+          </div>
+        </div>
+        
+        <!-- テンキー -->
+        <div class="grid grid-cols-3 gap-3 w-full mb-6">
+          <button data-val="1" class="num-btn bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-3xl font-semibold text-slate-800 py-4 rounded-2xl transition-colors shadow-sm border border-slate-100">1</button>
+          <button data-val="2" class="num-btn bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-3xl font-semibold text-slate-800 py-4 rounded-2xl transition-colors shadow-sm border border-slate-100">2</button>
+          <button data-val="3" class="num-btn bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-3xl font-semibold text-slate-800 py-4 rounded-2xl transition-colors shadow-sm border border-slate-100">3</button>
+          <button data-val="4" class="num-btn bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-3xl font-semibold text-slate-800 py-4 rounded-2xl transition-colors shadow-sm border border-slate-100">4</button>
+          <button data-val="5" class="num-btn bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-3xl font-semibold text-slate-800 py-4 rounded-2xl transition-colors shadow-sm border border-slate-100">5</button>
+          <button data-val="6" class="num-btn bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-3xl font-semibold text-slate-800 py-4 rounded-2xl transition-colors shadow-sm border border-slate-100">6</button>
+          <button data-val="7" class="num-btn bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-3xl font-semibold text-slate-800 py-4 rounded-2xl transition-colors shadow-sm border border-slate-100">7</button>
+          <button data-val="8" class="num-btn bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-3xl font-semibold text-slate-800 py-4 rounded-2xl transition-colors shadow-sm border border-slate-100">8</button>
+          <button data-val="9" class="num-btn bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-3xl font-semibold text-slate-800 py-4 rounded-2xl transition-colors shadow-sm border border-slate-100">9</button>
+          
+          <button id="btn-clear" class="bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-500 text-2xl font-bold py-4 rounded-2xl transition-colors shadow-sm border border-red-100">C</button>
+          <button data-val="0" class="num-btn bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-3xl font-semibold text-slate-800 py-4 rounded-2xl transition-colors shadow-sm border border-slate-100">0</button>
+          <button id="btn-backspace" class="bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-slate-600 py-4 rounded-2xl transition-colors shadow-sm border border-slate-100 flex items-center justify-center">
+            <!-- Delete Icon -->
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"></path><line x1="18" x2="12" y1="9" y2="15"></line><line x1="12" x2="18" y1="9" y2="15"></line></svg>
+          </button>
+        </div>
+        
+        <!-- スタートボタン -->
+        <button id="btn-start-front" class="w-full bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white py-5 rounded-2xl text-2xl font-bold flex items-center justify-center transition-colors shadow-md">
+          <!-- Play Icon -->
+          <svg class="mr-3" fill="currentColor" width="28" height="28" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+          調理スタート
+        </button>
+      </div>
+    </div>
+
+    <!-- ================== タイマー画面 (TIMER VIEW) ================== -->
+    <div id="view-timer" class="flex-col w-full hidden">
+      <div id="timer-header" class="p-5 text-center text-white shadow-sm z-10 transition-colors duration-500 bg-orange-500">
+        <h1 id="cycle-timer" class="text-2xl font-bold">1枚目 - 表面を焼いています</h1>
+      </div>
+      
+      <div class="p-8 flex flex-col items-center flex-grow bg-white justify-between">
+        
+        <!-- カウントダウン表示部 -->
+        <div class="w-56 h-56 rounded-full border-8 border-orange-50 flex flex-col items-center justify-center mb-10 relative shadow-inner mt-4">
+          <div id="time-left-display" class="text-7xl font-black text-slate-800 tabular-nums tracking-tighter">0:00</div>
+          
+          <!-- アラートメッセージ -->
+          <div id="alert-front" class="hidden absolute -bottom-8 w-max text-amber-600 font-bold animate-pulse text-lg bg-white px-3 py-1 rounded-full shadow-sm border border-amber-100">
+            反転の準備！
+          </div>
+          <div id="alert-back" class="hidden absolute -bottom-8 w-max text-red-500 font-bold animate-pulse text-lg bg-white px-3 py-1 rounded-full shadow-sm border border-red-100">
+            焼き色を確認！
+          </div>
+        </div>
+
+        <!-- コントロールボタン群 -->
+        <div class="w-full space-y-4 mt-auto">
+          <!-- 表面タイマー中：裏面へ移行ボタン -->
+          <button id="btn-start-back" class="w-full bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white py-5 rounded-2xl text-xl font-bold flex items-center justify-center shadow-lg animate-bounce hidden">
+            <!-- RotateCcw Icon -->
+            <svg class="mr-2" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            反転して裏面スタート
+          </button>
+          
+          <!-- 裏面タイマー完了時：次へボタン -->
+          <button id="btn-next-cycle" class="w-full bg-green-600 hover:bg-green-700 active:bg-green-800 text-white py-5 rounded-2xl text-xl font-bold flex items-center justify-center shadow-lg hidden">
+            <!-- Flame Icon -->
+            <svg class="mr-2" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+            完了して次へ
+          </button>
+
+          <!-- ストップボタン -->
+          <button id="btn-stop" class="w-full bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-600 py-4 rounded-2xl text-lg font-bold flex items-center justify-center transition-colors">
+            <!-- Square Icon -->
+            <svg class="mr-2" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect></svg>
+            ストップ（入力へ戻る）
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- 状態管理 (State) ---
+    const state = {
+      step: 'INPUT',       // 'INPUT' | 'TIMER'
+      cycle: 1,
+      temp: '20',
+      isInitialInput: true,
+      timerMode: 'FRONT',  // 'FRONT' | 'BACK'
+      timerActive: false,
+      endTime: null,
+      timeLeft: 0,
+    };
+    
+    let timerIntervalId = null;
+
+    // --- Web Audio API (ビープ音) ---
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playBeep() {
+      if (!audioCtx) return;
+      const t = audioCtx.currentTime;
+      
+      const playNote = (time) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, time);
+        
+        gain.gain.setValueAtTime(0, time);
+        gain.gain.linearRampToValueAtTime(1, time + 0.05);
+        gain.gain.setValueAtTime(1, time + 0.15);
+        gain.gain.linearRampToValueAtTime(0, time + 0.2);
+        
+        osc.start(time);
+        osc.stop(time + 0.2);
+      };
+
+      // ピピピッ という音を2セット
+      playNote(t);
+      playNote(t + 0.25);
+      playNote(t + 0.5);
+      
+      playNote(t + 1.0);
+      playNote(t + 1.25);
+      playNote(t + 1.5);
+    }
+
+    // --- 計算ロジック (SOP準拠) ---
+    function calculateTimes(tempStr) {
+      const t = parseInt(tempStr, 10);
+      if (isNaN(t) || t < 0) return { front: 0, back: 0 };
+      
+      let front = 0;
+      if (t <= 20) {
+        front = 150;
+      } else if (t <= 100) {
+        front = 150 - 45 * ((t - 20) / 80);
+      } else if (t <= 115) {
+        front = 105 - 10 * ((t - 100) / 15);
+      } else if (t <= 180) {
+        front = 95 - 35 * ((t - 115) / 65);
+      } else {
+        front = Math.max(40, 60 - (t - 180) * 0.5); 
+      }
+      
+      front = Math.round(front);
+      let back = Math.round(front * (2 / 3) + 10);
+      
+      return { front, back };
+    }
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    // --- DOM要素の参照 ---
+    const els = {
+      viewInput: document.getElementById('view-input'),
+      viewTimer: document.getElementById('view-timer'),
+      
+      cycleInput: document.getElementById('cycle-input'),
+      tempDisplay: document.getElementById('temp-display'),
+      frontTimeDisplay: document.getElementById('front-time-display'),
+      backTimeDisplay: document.getElementById('back-time-display'),
+      btnStartFront: document.getElementById('btn-start-front'),
+      
+      timerHeader: document.getElementById('timer-header'),
+      cycleTimer: document.getElementById('cycle-timer'),
+      timeLeftDisplay: document.getElementById('time-left-display'),
+      alertFront: document.getElementById('alert-front'),
+      alertBack: document.getElementById('alert-back'),
+      
+      btnStartBack: document.getElementById('btn-start-back'),
+      btnNextCycle: document.getElementById('btn-next-cycle'),
+      btnStop: document.getElementById('btn-stop'),
+    };
+
+    // --- UI更新処理 ---
+    function toggleDisplay(element, shouldShow, displayClass = 'flex') {
+      if (shouldShow) {
+        element.classList.remove('hidden');
+        element.classList.add(displayClass);
+      } else {
+        element.classList.add('hidden');
+        element.classList.remove(displayClass);
+      }
+    }
+
+    function updateUI() {
+      const times = calculateTimes(state.temp);
+      
+      // 画面の切り替え
+      toggleDisplay(els.viewInput, state.step === 'INPUT', 'flex');
+      toggleDisplay(els.viewTimer, state.step === 'TIMER', 'flex');
+      
+      if (state.step === 'INPUT') {
+        els.cycleInput.textContent = state.cycle;
+        els.tempDisplay.textContent = state.temp || '0';
+        els.frontTimeDisplay.textContent = formatTime(times.front);
+        els.backTimeDisplay.textContent = formatTime(times.back);
+        
+        // スタートボタンの制御
+        const isInvalidTemp = !state.temp || parseInt(state.temp) <= 0;
+        els.btnStartFront.disabled = isInvalidTemp;
+        if (isInvalidTemp) {
+          els.btnStartFront.classList.add('bg-slate-300', 'text-slate-500');
+          els.btnStartFront.classList.remove('bg-orange-600', 'hover:bg-orange-700', 'active:bg-orange-800');
+        } else {
+          els.btnStartFront.classList.remove('bg-slate-300', 'text-slate-500');
+          els.btnStartFront.classList.add('bg-orange-600', 'hover:bg-orange-700', 'active:bg-orange-800');
+        }
+
+      } else if (state.step === 'TIMER') {
+        // ヘッダーの色とテキスト
+        els.timerHeader.className = `p-5 text-center text-white shadow-sm z-10 transition-colors duration-500 ${state.timerMode === 'FRONT' ? 'bg-orange-500' : 'bg-amber-600'}`;
+        els.cycleTimer.textContent = `${state.cycle}枚目 - ${state.timerMode === 'FRONT' ? '表面を焼いています' : '裏面を焼いています'}`;
+        
+        // カウントダウン
+        els.timeLeftDisplay.textContent = formatTime(state.timeLeft);
+        
+        // アラートメッセージとボタンの表示条件
+        const showBackBtn = state.timerMode === 'FRONT' && (state.timeLeft <= 10 || !state.timerActive);
+        
+        toggleDisplay(els.alertFront, state.timerMode === 'FRONT' && showBackBtn, 'block');
+        toggleDisplay(els.alertBack, state.timerMode === 'BACK' && state.timeLeft <= 10 && state.timeLeft > 0, 'block');
+        
+        toggleDisplay(els.btnStartBack, showBackBtn, 'flex');
+        toggleDisplay(els.btnNextCycle, state.timerMode === 'BACK' && state.timeLeft === 0 && !state.timerActive, 'flex');
+      }
+    }
+
+    // --- タイマーのループ処理 ---
+    function timerLoop() {
+      if (!state.timerActive || !state.endTime) return;
+      
+      const now = Date.now();
+      const remaining = Math.max(0, Math.ceil((state.endTime - now) / 1000));
+      state.timeLeft = remaining;
+      
+      if (remaining === 0) {
+        state.timerActive = false;
+        playBeep();
+        if (timerIntervalId) clearInterval(timerIntervalId);
+      }
+      
+      updateUI();
+    }
+
+    function startInterval() {
+      if (timerIntervalId) clearInterval(timerIntervalId);
+      timerIntervalId = setInterval(timerLoop, 200);
+    }
+
+    // --- イベントハンドラ ---
+    function handleNumClick(n) {
+      if (state.isInitialInput) {
+        state.temp = n;
+        state.isInitialInput = false;
+      } else {
+        if (state.temp.length < 3) state.temp += n;
+      }
+      updateUI();
+    }
+
+    function handleClear() {
+      state.temp = '';
+      state.isInitialInput = false;
+      updateUI();
+    }
+
+    function handleBackspace() {
+      if (state.isInitialInput) {
+        state.temp = '';
+        state.isInitialInput = false;
+      } else {
+        state.temp = state.temp.slice(0, -1);
+      }
+      updateUI();
+    }
+
+    function handleStartFront() {
+      initAudio();
+      const times = calculateTimes(state.temp);
+      state.step = 'TIMER';
+      state.timerMode = 'FRONT';
+      state.timeLeft = times.front;
+      state.endTime = Date.now() + times.front * 1000;
+      state.timerActive = true;
+      startInterval();
+      updateUI();
+    }
+
+    function handleStartBack() {
+      initAudio();
+      const times = calculateTimes(state.temp);
+      state.timerMode = 'BACK';
+      state.timeLeft = times.back;
+      state.endTime = Date.now() + times.back * 1000;
+      state.timerActive = true;
+      startInterval();
+      updateUI();
+    }
+
+    function handleStop() {
+      state.timerActive = false;
+      if (timerIntervalId) clearInterval(timerIntervalId);
+      state.step = 'INPUT';
+      updateUI();
+    }
+
+    function handleNextCycle() {
+      state.cycle += 1;
+      state.step = 'INPUT';
+      
+      if (state.cycle === 2) {
+        state.temp = '115';
+      } else {
+        state.temp = '180';
+      }
+      
+      state.isInitialInput = true;
+      updateUI();
+    }
+
+    // --- イベントリスナーの登録 ---
+    document.querySelectorAll('.num-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => handleNumClick(e.target.dataset.val));
+    });
+    document.getElementById('btn-clear').addEventListener('click', handleClear);
+    document.getElementById('btn-backspace').addEventListener('click', handleBackspace);
+    
+    els.btnStartFront.addEventListener('click', handleStartFront);
+    els.btnStartBack.addEventListener('click', handleStartBack);
+    els.btnNextCycle.addEventListener('click', handleNextCycle);
+    els.btnStop.addEventListener('click', handleStop);
+
+    // --- 初期表示 ---
+    updateUI();
+
+  </script>
+</body>
+</html>
